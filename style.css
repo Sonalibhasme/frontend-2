@@ -73,7 +73,7 @@ body {
 .main {
   flex: 1;
   overflow-y: auto;
-  padding: 20px 16px 28px;
+  padding: 20px 16px 100px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -634,6 +634,8 @@ body {
 .nav-btns {
   display: flex;
   gap: 10px;
+  margin-top: 10px;
+  padding-bottom: 20px;
 }
 
 .back-btn {
@@ -777,110 +779,62 @@ body {
   display: none !important;
 }
 
-/* ── Multi-Network List ── */
-.network-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 16px;
-}
 
-.net-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-}
 
-.net-item.best {
-  background: #f0fdf4;
-  border-color: #bbf7d0;
-  box-shadow: 0 2px 8px rgba(34, 197, 94, 0.1);
-}
-
-.net-item-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.net-icon {
-  font-size: 1.4rem;
-}
-
-.net-name {
-  display: block;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: #1e293b;
-  margin-bottom: 2px;
-}
-
-.net-badge {
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-.net-badge.safe {
-  background: #dcfce7;
-  color: #15803d;
-}
-
-.net-badge.risky {
-  background: #fef9c3;
-  color: #92400e;
-}
-
-.net-badge.poor {
-  background: #fee2e2;
-  color: #b91c1c;
-}
-
-.net-status {
-  font-size: 1.1rem;
-}
-
-.switch-net-btn {
-  width: 100%;
-  background: #16a34a;
-  color: white;
-  border: none;
-  padding: 12px;
-  border-radius: 12px;
-  font-weight: 700;
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.switch-net-btn:hover {
-  background: #15803d;
-}
-
-/* ── AI Assistant Panel ── */
+/* ── AI Assistant Panel (Floating Modal) ── */
 .ai-fab {
-  display: none;
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  width: 56px;
+  height: 56px;
+  background: white;
+  border: 2px solid #2563eb;
+  border-radius: 50%;
+  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1001;
+  transition: transform 0.2s, background 0.2s;
 }
 
-/* Disabled as AI is now inline */
+.ai-fab:hover {
+  transform: scale(1.1);
+  background: #f0f7ff;
+}
+
+.ai-fab img {
+  width: 32px;
+  height: 32px;
+}
 
 .ai-panel {
-  position: relative;
-  width: 100%;
+  position: fixed;
+  bottom: 150px;
+  right: 20px;
+  width: calc(100% - 40px);
+  max-width: 340px;
   height: 500px;
   background: white;
   border-radius: 24px;
   border: 1px solid #bfdbfe;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
-  margin-top: 20px;
-  margin-bottom: 70px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  overflow: hidden;
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.ai-panel.hidden {
+  display: none !important;
 }
 
 .ai-header {
@@ -1096,7 +1050,7 @@ body {
     max-width: 720px;
     margin: 0 auto;
     width: 100%;
-    padding: 28px 32px 36px;
+    padding: 28px 32px 100px;
     gap: 18px;
   }
 
@@ -1253,222 +1207,6 @@ body {
   }
 }
 
-/* ── Login Page ── */
-.login-page {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding: 24px 20px;
-  background: linear-gradient(160deg, #1e3a8a 0%, #1d4ed8 60%, #3b82f6 100%);
-}
-
-.login-inner {
-  width: 100%;
-  max-width: 400px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-}
-
-.login-logo {
-  font-size: 2rem;
-  font-weight: 800;
-  color: white;
-  letter-spacing: -0.5px;
-  margin-bottom: 4px;
-}
-
-.login-tagline {
-  font-size: 0.85rem;
-  color: #bfdbfe;
-  margin-bottom: 28px;
-}
-
-.login-card {
-  background: white;
-  border-radius: 20px;
-  padding: 28px 24px;
-  width: 100%;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
-}
-
-.login-title {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: #1e293b;
-  margin-bottom: 12px;
-}
-
-.login-divider-line {
-  height: 1px;
-  background: #e2e8f0;
-  margin-bottom: 22px;
-}
-
-.login-label {
-  display: block;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: #374151;
-  margin-bottom: 8px;
-}
-
-.phone-input-wrap {
-  display: flex;
-  align-items: center;
-  border: 1.5px solid #d1d5db;
-  border-radius: 10px;
-  overflow: hidden;
-  margin-bottom: 6px;
-}
-
-.phone-prefix {
-  padding: 12px 14px;
-  background: #f8fafc;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #374151;
-  border-right: 1.5px solid #d1d5db;
-}
-
-.phone-input-wrap input {
-  flex: 1;
-  border: none;
-  outline: none;
-  padding: 12px 14px;
-  font-size: 0.95rem;
-  font-family: inherit;
-  color: #1e293b;
-  background: white;
-}
-
-.login-input {
-  width: 100%;
-  border: 1.5px solid #d1d5db;
-  border-radius: 10px;
-  padding: 12px 14px;
-  font-size: 0.95rem;
-  font-family: inherit;
-  color: #1e293b;
-  outline: none;
-  margin-bottom: 6px;
-  transition: border 0.2s;
-}
-
-.login-input:focus {
-  border-color: #2563eb;
-}
-
-.login-btn {
-  width: 100%;
-  background: linear-gradient(135deg, #1d4ed8, #2563eb);
-  color: white;
-  border: none;
-  border-radius: 12px;
-  padding: 14px;
-  font-size: 1rem;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-  margin-top: 16px;
-  transition: opacity 0.2s;
-}
-
-.login-btn:hover {
-  opacity: 0.88;
-}
-
-.login-or {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 18px 0 4px;
-  color: #9ca3af;
-  font-size: 0.85rem;
-}
-
-.login-or::before,
-.login-or::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: #e2e8f0;
-}
-
-.login-link-btn {
-  width: 100%;
-  background: none;
-  border: none;
-  color: #2563eb;
-  font-size: 0.92rem;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  padding: 8px 0;
-  margin-top: 4px;
-}
-
-.login-link-btn:hover {
-  text-decoration: underline;
-}
-
-.login-error {
-  font-size: 0.8rem;
-  color: #dc2626;
-  margin-bottom: 4px;
-}
-
-.login-secure {
-  margin-top: 24px;
-  font-size: 0.82rem;
-  color: #bfdbfe;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* OTP */
-.otp-sent-msg {
-  font-size: 0.85rem;
-  color: #64748b;
-  margin-bottom: 20px;
-}
-
-.otp-inputs {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  margin-bottom: 8px;
-}
-
-.otp-box {
-  width: 52px;
-  height: 52px;
-  border: 2px solid #d1d5db;
-  border-radius: 12px;
-  text-align: center;
-  font-size: 1.4rem;
-  font-weight: 700;
-  font-family: inherit;
-  color: #1e293b;
-  outline: none;
-  transition: border 0.2s;
-}
-
-.otp-box:focus {
-  border-color: #2563eb;
-}
-
-.otp-hint {
-  font-size: 0.78rem;
-  color: #94a3b8;
-  text-align: center;
-  margin-bottom: 4px;
-}
 
 /* ── Dashboard ── */
 .dash-grid {
@@ -1580,4 +1318,106 @@ body {
 .dash-msg-icon {
   font-size: 1.1rem;
   flex-shrink: 0;
+}
+/* -- Bank Dashboard -- */
+.bank-search {
+  margin-bottom: 20px;
+  background: #f8fafc !important;
+}
+
+.bank-list-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 10px 8px;
+  border-bottom: 2px solid #eff6ff;
+  margin-bottom: 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #64748b;
+  letter-spacing: 0.05em;
+}
+
+.bank-status-labels {
+  display: flex;
+  gap: 16px;
+  margin-right: 12px;
+}
+
+.bank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bank-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: white;
+  border: 1.5px solid #eff6ff;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+.bank-item:hover {
+  background: #f0f7ff;
+  border-color: #bfdbfe;
+  transform: translateX(4px);
+}
+
+.bank-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bank-icon {
+  font-size: 1.2rem;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eff6ff;
+  border-radius: 8px;
+}
+
+.bank-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #1e3a8a;
+}
+
+.bank-statuses {
+  display: flex;
+  gap: 8px;
+}
+
+.status-pill {
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 10px;
+  min-width: 44px;
+  text-align: center;
+}
+
+.status-pill.up {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.status-pill.down {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.status-pill.slow {
+  background: #fef9c3;
+  color: #92400e;
+  border: 1px solid #fef08a;
 }

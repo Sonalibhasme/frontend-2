@@ -1,55 +1,3 @@
-// ── Login Logic ──
-function showPhoneLogin() {
-  document.getElementById('login-phone-card').classList.remove('hidden');
-  document.getElementById('login-otp-card').classList.add('hidden');
-  document.getElementById('login-email-card').classList.add('hidden');
-}
-
-function showEmailLogin() {
-  document.getElementById('login-email-card').classList.remove('hidden');
-  document.getElementById('login-phone-card').classList.add('hidden');
-  document.getElementById('login-otp-card').classList.add('hidden');
-}
-
-function getOTP() {
-  const phone = document.getElementById('phone-input').value.trim();
-  const err = document.getElementById('phone-error');
-  if (!/^\d{10}$/.test(phone)) { err.classList.remove('hidden'); return; }
-  err.classList.add('hidden');
-  document.getElementById('otp-phone-display').textContent = phone;
-  document.getElementById('login-phone-card').classList.add('hidden');
-  document.getElementById('login-otp-card').classList.remove('hidden');
-  document.getElementById('otp1').focus();
-}
-
-function verifyOTP() {
-  const otp = ['otp1','otp2','otp3','otp4'].map(id => document.getElementById(id).value).join('');
-  const err = document.getElementById('otp-error');
-  if (otp !== '1234') { err.classList.remove('hidden'); return; }
-  err.classList.add('hidden');
-  launchApp();
-}
-
-function loginEmail() {
-  const email = document.getElementById('email-input').value.trim();
-  const pass  = document.getElementById('pass-input').value;
-  const err   = document.getElementById('email-error');
-  if (email !== 'user@netpaysense.com' || pass !== 'demo123') {
-    err.classList.remove('hidden'); return;
-  }
-  err.classList.add('hidden');
-  launchApp();
-}
-
-function launchApp() {
-  document.getElementById('login-page').classList.add('hidden');
-  document.getElementById('app-header').classList.remove('hidden');
-  document.getElementById('dashboard-panel').classList.remove('hidden');
-  document.getElementById('bottom-nav').classList.remove('hidden');
-  
-  sessionStorage.setItem('nps_logged_in', '1');
-}
-
 function goToLocationChecker() {
   document.getElementById('dashboard-panel').classList.add('hidden');
   document.getElementById('app-main').classList.remove('hidden');
@@ -124,7 +72,7 @@ function runAnalyzingWithCoords(name, lat, lng, btn) {
     document.getElementById('loc-coords').textContent = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
     populateSignal(currentSig);
     populateRecs(currentSig.tier);
-    populateNetworkComparison(currentSig);
+
     saveRecent(name, { lat, lng }, currentSig);
 
     btn.textContent = 'Check';
@@ -133,18 +81,7 @@ function runAnalyzingWithCoords(name, lat, lng, btn) {
   }, 3200);
 }
 
-// OTP box auto-advance
-document.addEventListener('DOMContentLoaded', () => {
-  ['otp1','otp2','otp3','otp4'].forEach((id, i, arr) => {
-    const el = document.getElementById(id);
-    el.addEventListener('input', () => {
-      if (el.value && i < arr.length - 1) document.getElementById(arr[i+1]).focus();
-    });
-  });
 
-  // Auto-login if session exists
-  if (sessionStorage.getItem('nps_logged_in')) launchApp();
-});
 
 // ── App Logic ──
 const COORDS = [
@@ -231,7 +168,7 @@ function runAnalyzing(raw, btn) {
     document.getElementById('loc-coords').textContent = `${coords.lat}, ${coords.lng}`;
     populateSignal(currentSig);
     populateRecs(currentSig.tier);
-    populateNetworkComparison(currentSig);
+
 
     // Save to recents
     saveRecent(raw, coords, currentSig);
@@ -315,6 +252,7 @@ function goStep(step) {
 
   if (step === 2) resetAnalyzingSteps();
   if (step === 3 && currentSig) animateBars(currentSig.bars, currentSig.tier);
+  if (step === 5) renderBanks(BANKS);
 
   document.querySelector('.main').scrollTop = 0;
 }
@@ -375,89 +313,50 @@ document.getElementById('loc-input').addEventListener('keydown', e => {
 // Load recents on start
 renderRecents();
 
+// ── Bank Status Data ──
+const BANKS = [
+  { name: 'State Bank of India', upi: 'up', imps: 'up', icon: '🏦' },
+  { name: 'HDFC Bank', upi: 'up', imps: 'up', icon: '🏥' },
+  { name: 'ICICI Bank', upi: 'up', imps: 'down', icon: '🦁' },
+  { name: 'Punjab National Bank', upi: 'down', imps: 'up', icon: '🌾' },
+  { name: 'Axis Bank', upi: 'up', imps: 'up', icon: '📐' },
+  { name: 'Bank of Baroda', upi: 'up', imps: 'up', icon: '🌎' },
+  { name: 'Kotak Mahindra Bank', upi: 'up', imps: 'down', icon: '🛡️' },
+  { name: 'YES BANK', upi: 'up', imps: 'up', icon: '✅' },
+];
+
+function renderBanks(data) {
+  const list = document.getElementById('bank-list');
+  if(!list) return;
+  list.innerHTML = '';
+  data.forEach(b => {
+    const div = document.createElement('div');
+    div.className = 'bank-item fade-in';
+    div.innerHTML = `
+      <div class="bank-info">
+        <span class="bank-icon">${b.icon}</span>
+        <span class="bank-name">${b.name}</span>
+      </div>
+      <div class="bank-statuses">
+        <span class="status-pill ${b.upi}">${b.upi.toUpperCase()}</span>
+        <span class="status-pill ${b.imps}">${b.imps.toUpperCase()}</span>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function filterBanks() {
+  const query = document.getElementById('bank-input').value.toLowerCase();
+  const filtered = BANKS.filter(b => b.name.toLowerCase().includes(query));
+  renderBanks(filtered);
+}
+
 // ── New Features: AI Assistant & Multi-Network ──
 
-function populateNetworkComparison(sig) {
-  const list = document.getElementById('dynamic-network-list');
-  const btn = document.getElementById('dynamic-switch-btn');
-  if (!list || !btn) return;
-  
-  let html = '';
-  
-  // Dynamic recommendations based on current signal
-  if (sig.tier === 'good' && sig.type === '5G') {
-    html += `
-      <div class="net-item best">
-        <div class="net-item-left"><span class="net-icon">📡</span><div><span class="net-name">WiFi</span><span class="net-badge safe">98% Success</span></div></div><span class="net-status check">✅</span>
-      </div>
-      <div class="net-item">
-        <div class="net-item-left"><span class="net-icon">5G</span><div><span class="net-name">5G (Current)</span><span class="net-badge safe">96% Success</span></div></div><span class="net-status check">✅</span>
-      </div>
-      <div class="net-item">
-        <div class="net-item-left"><span class="net-icon">4G</span><div><span class="net-name">4G</span><span class="net-badge safe">85% Success</span></div></div><span class="net-status alert">⚠️</span>
-      </div>`;
-      btn.textContent = 'Switch to WiFi (Best) 🚀';
-      btn.style.background = '#16a34a';
-      btn.onclick = () => switchNetwork('WiFi', 'Good');
-  } else if (sig.tier === 'mid') {
-    html += `
-      <div class="net-item best">
-        <div class="net-item-left"><span class="net-icon">📡</span><div><span class="net-name">WiFi</span><span class="net-badge safe">95% Success</span></div></div><span class="net-status check">✅</span>
-      </div>
-      <div class="net-item">
-        <div class="net-item-left"><span class="net-icon">${sig.type}</span><div><span class="net-name">${sig.type} (Current)</span><span class="net-badge risky">61% Success</span></div></div><span class="net-status alert">⚠️</span>
-      </div>
-      <div class="net-item">
-        <div class="net-item-left"><span class="net-icon">📱</span><div><span class="net-name">Hotspot</span><span class="net-badge poor">40% Success</span></div></div><span class="net-status cross">❌</span>
-      </div>`;
-      btn.textContent = 'Switch to WiFi (Best) 🚀';
-      btn.style.background = '#16a34a';
-      btn.onclick = () => switchNetwork('WiFi', 'Good');
-  } else {
-     // Poor
-     html += `
-      <div class="net-item best">
-        <div class="net-item-left"><span class="net-icon">5G</span><div><span class="net-name">5G</span><span class="net-badge safe">86% Success</span></div></div><span class="net-status check">✅</span>
-      </div>
-      <div class="net-item">
-        <div class="net-item-left"><span class="net-icon">📡</span><div><span class="net-name">WiFi</span><span class="net-badge safe">81% Success</span></div></div><span class="net-status check">✅</span>
-      </div>
-      <div class="net-item">
-        <div class="net-item-left"><span class="net-icon">${sig.type}</span><div><span class="net-name">${sig.type} (Current)</span><span class="net-badge poor">30% Success</span></div></div><span class="net-status cross">❌</span>
-      </div>`;
-      btn.textContent = 'Switch to 5G (Best) 🚀';
-      btn.style.background = '#16a34a';
-      btn.onclick = () => switchNetwork('5G', 'Good');
-  }
-  
-  list.innerHTML = html;
-}
 
-function switchNetwork(netName = 'WiFi', status = 'Good') {
-  const btn = document.querySelector('.switch-net-btn');
-  btn.textContent = 'Switching...';
-  btn.disabled = true;
-  
-  setTimeout(() => {
-    btn.textContent = `Switched to ${netName} ✅`;
-    btn.style.background = '#059669';
-    // Simulate updating the dashboard main signal view
-    document.getElementById('sig-quality').textContent = 'Excellent Signal';
-    document.getElementById('sig-quality').className = 'signal-quality good';
-    document.getElementById('sig-dbm').textContent = `-55 dBm (${netName})`;
-    
-    document.getElementById('upi-value').textContent = 'High - 92%';
-    document.getElementById('upi-value').className = 'upi-value good';
-    
-    document.getElementById('upi-icon-wrap').className = 'upi-icon-wrap good';
-    document.getElementById('upi-icon').textContent = '✅';
-    
-    document.getElementById('upi-badge').className = 'upi-badge good';
-    document.getElementById('upi-badge').textContent = 'Low Risk';
-    
-    animateBars(5, 'good');
-  }, 1200);
-}
+
+
 
 function openAiPanel() {
   document.getElementById('ai-panel').classList.remove('hidden');
@@ -514,7 +413,6 @@ function switchDashboardTab(tabId, el) {
   
   // Hide all dash tabs
   document.getElementById('dash-content').classList.add('hidden');
-  document.getElementById('dash-analytics').classList.add('hidden');
   document.getElementById('dash-map').classList.add('hidden');
   
   const target = document.getElementById(tabId);
